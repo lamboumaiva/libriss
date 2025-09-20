@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="form-container">
+  <h2 class="form-title">📚 Ajouter un livre</h2>
+
+  <form method="post" enctype="multipart/form-data" class="styled-form">
+    {% csrf_token %}
+    
+    {% for field in form %}
+      {% if field.name == 'tags' %}
+        <div class="form-group tags">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          <ul>
+            {% for checkbox in field %}
+              <li>
+                {{ checkbox.tag }} {{ checkbox.choice_label }}
+              </li>
+            {% endfor %}
+          </ul>
+          {% if field.help_text %}
+            <small class="help">{{ field.help_text }}</small>
+          {% endif %}
+          {% if field.errors %}
+            <div class="error">{{ field.errors }}</div>
+          {% endif %}
+        </div>
+      {% else %}
+        <div class="form-group {{ field.name }}">
+          <label for="{{ field.id_for_label }}">
+            {{ field.label }}{% if field.name == 'prix' %} (en FCFA){% endif %}
+          </label>
+          {{ field }}
+          {% if field.help_text %}
+            <small class="help">{{ field.help_text }}</small>
+          {% endif %}
+          {% if field.errors %}
+            <div class="error">{{ field.errors }}</div>
+          {% endif %}
+        </div>
+      {% endif %}
+    {% endfor %}
+
+    <button type="submit" class="btn-submit">Enregistrer</button>
+  </form>
+</div>
+
+<style>
+/* === Container global === */
+.form-container {
+  max-width: 650px;
+  margin: 40px auto;
+  background: #fff;
+  padding: 30px;
+  border-radius: 16px;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+  animation: fadeIn 0.4s ease-in-out;
+}
+
+/* === Titre === */
+.form-title {
+  font-size: 1.8rem;
+  color: #A50774;
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+/* === Groupes de champs === */
+.form-group {
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Labels */
+.form-group label {
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: #333;
+}
+
+/* Champs normaux */
+.form-group input,
+.form-group select,
+.form-group textarea {
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  font-size: 15px;
+  transition: border 0.3s, box-shadow 0.3s;
+  width: 100%;
+}
+
+/* File input */
+.form-group input[type="file"] {
+  border: none;
+  padding: 6px;
+}
+
+/* Focus sur les inputs */
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: #A50774;
+  box-shadow: 0 0 6px rgba(165,7,116,0.3);
+  outline: none;
+}
+
+/* === Tags (cases à cocher) === */
+.form-group.tags ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr); /* 5 colonnes */
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.form-group.tags ul li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #f9f9f9;
+  border: 1px solid #ddd;
+  padding: 6px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.3s, border-color 0.3s;
+  font-size: 14px;
+}
+
+.form-group.tags ul li:hover {
+  background: #f1f1f1;
+  border-color: #A50774;
+}
+
+/* Checkbox bien alignée */
+.form-group.tags ul li input[type="checkbox"] {
+  margin: 0;
+}
+
+/* === Messages d'erreurs et aide === */
+.error {
+  margin-top: 4px;
+  color: red;
+  font-size: 14px;
+}
+
+.help {
+  font-size: 13px;
+  color: #666;
+  margin-top: 4px;
+}
+
+/* === Bouton === */
+.btn-submit {
+  background: #A50774;
+  color: white;
+  font-weight: bold;
+  border: none;
+  padding: 14px;
+  border-radius: 12px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.3s;
+  width: 100%;
+}
+
+.btn-submit:hover {
+  background: #88055e;
+  transform: translateY(-2px);
+}
+
+/* Animation entrée */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+</style>
+
+{% endblock %}

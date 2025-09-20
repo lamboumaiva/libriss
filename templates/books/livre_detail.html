@@ -1,0 +1,349 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="detail-container">
+    <div class="fiche-livre">
+        <div class="fiche-couverture">
+            <img src="{{ livre.couverture.url }}" alt="{{ livre.titre }}">
+        </div>
+        <div class="fiche-infos">
+            <h2 class="fiche-titre">{{ livre.titre }}</h2>
+            <div class="fiche-note">
+                <span class="note-label">Note moyenne :</span>
+                {% for i in "12345" %}
+                    {% if forloop.counter <= moyenne %}
+                        <i class="fas fa-star star-gold"></i>
+                    {% else %}
+                        <i class="far fa-star star-gold"></i>
+                    {% endif %}
+                {% endfor %}
+                <span class="note-value">({{ moyenne }}/5)</span>
+            </div>
+            <div class="fiche-meta">
+                <span class="fiche-date">� {{ livre.date_publication|date:"d/m/Y" }}</span>
+                <span class="fiche-auteur">👤 {{ livre.auteur.username }}</span>
+            </div>
+            <div class="fiche-prix">Prix : <b>{{ livre.prix }} FCFA</b></div>
+            <div class="fiche-actions">
+                <a href="{{ livre.fichier_pdf.url }}" target="_blank" class="btn-fiche">📄 Lire le PDF</a>
+                <form action="{% url 'purchase' livre.id %}" method="post" class="form-achat">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-fiche btn-acheter">Acheter</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="fiche-description">
+        <p>{{ livre.description }}</p>
+    </div>
+
+        <div class="fiche-section fiche-notes">
+            <h3><i class="fas fa-star" style="color: #A50774;"></i> Notez ce livre</h3>
+            {% if user.is_authenticated %}
+                <form method="post" class="styled-form note-form">
+                    {% csrf_token %}
+                    <div class="note-fields">
+                        {{ form_note.as_p }}
+                    </div>
+                    <button type="submit" name="noter" class="btn-fiche">Soumettre la note</button>
+                </form>
+                {% if note_utilisateur %}
+                    <div class="note-user-box">
+                        <span class="note-user-label">Votre note :</span>
+                        <span class="note-user-value">{{ note_utilisateur.valeur }} <i class="fas fa-star star-gold"></i></span>
+                    </div>
+                {% endif %}
+            {% else %}
+                <p class="note-login"><a href="{% url 'login' %}">Connectez-vous</a> pour noter ce livre.</p>
+            {% endif %}
+        </div>
+
+        <div class="fiche-section fiche-commentaires">
+            <h3><i class="fas fa-comments" style="color: #A50774;"></i> Commentaires</h3>
+            <div class="commentaires-list">
+                {% if commentaires %}
+                    {% for commentaire in commentaires %}
+                        <div class="commentaire-card">
+                            <div class="commentaire-header">
+                                <strong>{{ commentaire.auteur_commentaire.username }}</strong>
+                                {% if commentaire.est_auteur_du_livre %}
+                                    <span class="auteur-badge">(Auteur)</span>
+                                {% endif %}
+                                <span class="commentaire-date">{{ commentaire.date_publication|date:"d/m/Y H:i" }}</span>
+                            </div>
+                            <div class="commentaire-body">{{ commentaire.contenu }}</div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="no-comment">Aucun commentaire pour le moment.</p>
+                {% endif %}
+            </div>
+
+            <div class="ajout-commentaire-box">
+                {% if user.is_authenticated %}
+                    {% if peut_commenter %}
+                        <div class="ajout-commentaire">
+                            <h4>Ajouter un commentaire</h4>
+                            <form method="post" class="styled-form">
+                                {% csrf_token %}
+                                <div class="comment-fields">
+                                    {{ form.as_p }}
+                                </div>
+                                <button type="submit" class="btn-fiche">Commenter</button>
+                            </form>
+                        </div>
+                    {% else %}
+                        <p class="comment-warning">Vous ne pouvez commenter ce livre que s’il est gratuit ou si vous l’avez acheté.</p>
+                    {% endif %}
+                {% else %}
+                    <p class="comment-login"><a href="{% url 'login' %}">Connectez-vous</a> pour commenter ce livre.</p>
+                {% endif %}
+            </div>
+        </div>
+</div>
+<style>
+.detail-container {
+    max-width: 900px;
+    margin: 40px auto 32px auto;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.10);
+    padding: 32px 18px 28px 18px;
+}
+.fiche-livre {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px;
+    align-items: flex-start;
+    margin-bottom: 18px;
+}
+.fiche-couverture img {
+    width: 180px;
+    height: 260px;
+    object-fit: cover;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(165,7,116,0.10);
+    background: #faf7fb;
+}
+.fiche-infos {
+    flex: 1 1 250px;
+    min-width: 220px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.fiche-titre {
+    color: #A50774;
+    font-size: 2rem;
+    margin-bottom: 6px;
+}
+.fiche-note {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 1.1rem;
+}
+.star-gold {
+    color: gold;
+    font-size: 1.1em;
+}
+.note-label {
+    color: #333;
+    font-weight: 500;
+}
+.note-value {
+    color: #A50774;
+    font-weight: 600;
+    margin-left: 4px;
+}
+.fiche-meta {
+    display: flex;
+    gap: 18px;
+    font-size: 1.01rem;
+    color: #555;
+}
+.fiche-prix {
+    color: #0a7a2a;
+    font-size: 1.08rem;
+    font-weight: 600;
+}
+.fiche-actions {
+    display: flex;
+    gap: 14px;
+    margin-top: 10px;
+}
+.btn-fiche {
+    background: #A50774;
+    color: #fff;
+    font-weight: 600;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 8px;
+    font-size: 1.05rem;
+    text-decoration: none;
+    transition: background 0.2s, box-shadow 0.2s;
+    box-shadow: 0 2px 8px rgba(165,7,116,0.08);
+    cursor: pointer;
+}
+.btn-fiche:hover {
+    background: #88055e;
+}
+.btn-acheter {
+    background: #0a7a2a;
+    color: #fff;
+}
+.btn-acheter:hover {
+    background: #0c9440;
+}
+.fiche-description {
+    margin: 18px 0 24px 0;
+    font-size: 1.08rem;
+    color: #444;
+    background: #faf7fb;
+    border-radius: 10px;
+    padding: 18px 16px;
+}
+.fiche-section {
+    margin-bottom: 28px;
+    background: #faf7fb;
+    border-radius: 10px;
+    padding: 18px 16px 10px 16px;
+    box-shadow: 0 1px 6px rgba(165,7,116,0.04);
+}
+.fiche-notes {
+    margin-bottom: 18px;
+}
+.note-form .note-fields {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+.note-user-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #f3eaf3;
+    border-radius: 7px;
+    padding: 7px 14px;
+    margin-top: 10px;
+    width: fit-content;
+}
+.note-user-label {
+    color: #A50774;
+    font-weight: 600;
+}
+.note-user-value {
+    color: #0a7a2a;
+    font-weight: 700;
+    font-size: 1.1em;
+}
+.note-login {
+    color: #A50774;
+    font-weight: 500;
+    margin-top: 8px;
+}
+.fiche-commentaires h3 {
+    margin-bottom: 10px;
+}
+.commentaires-list {
+    margin-bottom: 12px;
+}
+.no-comment {
+    color: #888;
+    font-style: italic;
+    margin-top: 8px;
+}
+.ajout-commentaire-box {
+    margin-top: 10px;
+}
+.ajout-commentaire h4 {
+    color: #A50774;
+    font-size: 1.08rem;
+    margin-bottom: 8px;
+}
+.ajout-commentaire .comment-fields {
+    margin-bottom: 8px;
+}
+.comment-login {
+    color: #A50774;
+    font-weight: 500;
+    margin-top: 8px;
+}
+
+.note-user {
+    color: #A50774;
+    font-weight: 600;
+    margin-top: 8px;
+}
+.commentaire-card {
+    background: #f7f7fa;
+    border-radius: 8px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+    padding: 12px 14px 10px 14px;
+    margin-bottom: 14px;
+}
+.commentaire-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.01rem;
+    margin-bottom: 2px;
+}
+.auteur-badge {
+    color: #0a7a2a;
+    font-weight: 600;
+    font-size: 0.98em;
+}
+.commentaire-date {
+    color: #888;
+    font-size: 0.97em;
+    margin-left: auto;
+}
+.commentaire-body {
+    color: #333;
+    font-size: 1.05rem;
+    margin-top: 2px;
+}
+.ajout-commentaire {
+    margin-top: 18px;
+}
+.comment-warning {
+    color: #c00;
+    font-weight: 600;
+    margin-top: 10px;
+}
+@media (max-width: 700px) {
+    .detail-container {
+        padding: 10px 2vw 10px 2vw;
+    }
+    .fiche-livre {
+        flex-direction: column;
+        align-items: center;
+        gap: 18px;
+    }
+    .fiche-couverture img {
+        width: 90vw;
+        max-width: 260px;
+        height: auto;
+    }
+    .fiche-infos {
+        min-width: 0;
+        width: 100%;
+        align-items: center;
+    }
+    .fiche-titre {
+        font-size: 1.3rem;
+    }
+    .fiche-description {
+        font-size: 1rem;
+        padding: 10px 6px;
+    }
+    .fiche-section {
+        margin-bottom: 18px;
+    }
+}
+</style>
+{% endblock %}

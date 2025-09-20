@@ -1,0 +1,139 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<!-- Overlay pour assombrir le fond quand le menu est ouvert -->
+    <div class="darkening-overlay" id="darkeningOverlay"></div>
+
+    <!-- Contenu principal -->
+    <div class="main-content">
+        <!-- Section Hero -->
+        <section class="hero">
+            <div class="hero-content">
+                <h1>Bienvenue sur Libriss</h1>
+                <p class="hero-subtitle">Découvrez, lisez et publiez des livres dans un espace communautaire unique</p>
+                <div class="hero-buttons">
+                    <a href="{% url 'liste_livres' %}" class="hero-button primary">Explorer les livres</a>
+                    <a href="{% url 'ajouter_livre' %}" class="hero-button secondary">Devenir auteur</a>
+                </div>
+            </div>
+            <div class="hero-image">
+                <img src="static/media/photoAcceuil.jpg" alt="Illustration Libriss">
+            </div>
+        </section>
+
+       {% for categorie, livres in livres_par_categorie.items %}
+    <section class="featured-books">
+        <div class="section-header">
+            <h2>{{ categorie.nom }}</h2>
+            <a href="{% url 'liste_livres' %}?categorie={{ categorie.id }}" class="see-all">Voir tous <i class="fas fa-chevron-right"></i></a>
+        </div>
+
+        <div class="book-grid">
+            {% for livre in livres %}
+                <div class="book-card">
+                    <div class="book-cover">
+                        <img src="{{ livre.couverture.url }}" alt="{{ livre.titre }}">
+                        {% if livre.prix == 0 %}
+                            <span class="book-badge">Gratuit</span>
+                        {% else %}
+                            <span class="book-badge">{{ livre.prix }} FCFA</span>
+                        {% endif %}
+                    </div>
+                    <div class="book-info">
+                        <h3 class="book-title">{{ livre.titre }}</h3>
+                        <p class="book-author">Auteur: {{ livre.auteur.username }}</p>
+                     <div class="book-rating">
+                            <p>
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= livre.moyenne_notes %}
+                                        <i class="fas fa-star" style="color:gold;"></i>
+                                    {% else %}
+                                        <i class="far fa-star" style="color:gold;"></i>
+                                    {% endif %}
+                                {% endfor %}
+                                ({{ livre.moyenne_notes }}) <br>
+                            </p>
+                             
+                        </div> 
+
+                       <div class="book-tags">
+                          {% if livre.tags.all %}
+                              {% for tag in livre.tags.all %}
+                                 <span class="tags-badge">{{ tag.nom }}</span>
+                                  {% empty %}
+                                    <em>Aucun tag</em>
+                              {% endfor %}
+                             {% else %}
+                                       <em>Aucun tag</em>
+                         {% endif %}
+                        </div>
+
+                        <div class="book-action">
+                            <a href="{% url 'livre_detail' livre.id %}" class="read-button">En savoir plus</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+{% endfor %}
+        
+        <!-- Actualités -->
+        <section class="news-section">
+            <div class="section-header">
+                <h2>Actualités du monde littéraire</h2>
+                <a href="#" class="see-all">Voir toutes <i class="fas fa-chevron-right"></i></a>
+            </div>
+            <div class="news-grid">
+                <!-- Actualité 1 -->
+                <div class="news-card">
+                    <div class="news-image">
+                        <img src="static/media/alibaba.jpg" alt="Actualité 1">
+                    </div>
+                    <div class="news-content">
+                        <h3 class="news-title">Festival du livre : les inscriptions sont ouvertes</h3>
+                        <p class="news-excerpt">Le Festival du livre revient pour sa 10ème édition. Découvrez le programme et inscrivez-vous aux ateliers d'écriture...</p>
+                        <div class="news-meta">
+                            <span class="news-date">10 mai 2025</span>
+                            <a href="#" class="read-more">Lire plus</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Actualité 2 -->
+                <div class="news-card">
+                    <div class="news-image">
+                        <img src="static/media/une image.jpg" alt="Actualité 2">
+                    </div>
+                    <div class="news-content">
+                        <h3 class="news-title">Nouvelle fonctionnalité : l'annotation collaborative</h3>
+                        <p class="news-excerpt">Découvrez notre nouvelle fonctionnalité qui permet aux lecteurs de partager leurs annotations et commentaires directement dans les livres...</p>
+                        <div class="news-meta">
+                            <span class="news-date">8 mai 2025</span>
+                            <a href="#" class="read-more">Lire plus</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Actualité 3 -->
+                <div class="news-card">
+                    <div class="news-image">
+                        <img src="static/media/alibaba-removebg-preview.png" alt="Actualité 3">
+                    </div>
+                    <div class="news-content">
+                        <h3 class="news-title">Interview exclusive avec l'auteur du mois</h3>
+                        <p class="news-excerpt">Rencontrez Marie Duplantier, l'auteur à succès de "Les Sentiers obscurs", qui nous parle de son inspiration et de ses projets futurs...</p>
+                        <div class="news-meta">
+                            <span class="news-date">5 mai 2025</span>
+                            <a href="#" class="read-more">Lire plus</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+    </div>
+
+    {% endblock content %}

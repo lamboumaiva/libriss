@@ -1,0 +1,379 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="profil-auteur-container">
+  <div class="profil-header">
+    <div class="profil-photo">
+      {% if profile.photo %}
+        <img src="{{ profile.photo.url }}" alt="Photo de profil">
+      {% else %}
+        <img src="{% static 'media/default-avatar.png' %}" alt="Photo par défaut">
+      {% endif %}
+    </div>
+    <div class="profil-info">
+  <h2>{{ profile.nom_auteur|default:profile.user.username }}</h2>
+      <p class="profil-bio">{{ profile.biographie|default:"Aucune biographie renseignée." }}</p>
+      {% if est_proprietaire %}
+        <a href="{% url 'modifier_profil_auteur' %}" class="btn-edit-profil">Modifier mon profil</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="livres-titre-wrapper">
+    <h3 class="livres-titre">Mes livres publiés</h3>
+    <span class="livres-count">({{ livres|length }} livre{{ livres|length|pluralize }})</span>
+  </div>
+  <div class="livres-grid">
+    {% for livre in livres %}
+      <div class="livre-card">
+        <div class="livre-cover">
+          {% if livre.couverture %}
+            <img src="{{ livre.couverture.url }}" alt="{{ livre.titre }}">
+          {% else %}
+            <img src="{% static 'media/default-book.png' %}" alt="Pas de couverture">
+          {% endif %}
+        </div>
+        <div class="livre-details">
+          <h4>{{ livre.titre }}</h4>
+          <p>{{ livre.resume|truncatechars:100 }}</p>
+          {% if est_proprietaire %}
+            <div class="livre-montant">
+              <span>Montant généré : 
+                {% if livre.total_ventes %}
+                  <b>{{ livre.total_ventes|floatformat:0 }} FCFA</b>
+                {% else %}
+                  <b>0 FCFA</b>
+                {% endif %}
+              </span>
+            </div>
+            <div class="btn-edit-livre-wrapper">
+              <a href="{% url 'modifier_livre' livre.id %}" class="btn-edit-livre">Modifier</a>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    {% empty %}
+      <p class="no-livre">Vous n'avez pas encore publié de livre.</p>
+    {% endfor %}
+  </div>
+</div>
+<style>
+.profil-auteur-container {
+  max-width: 950px;
+  margin: 48px auto 32px auto;
+  background: #fff;
+  border-radius: 22px;
+  box-shadow: 0 10px 36px rgba(0,0,0,0.13);
+  padding: 40px 36px 36px 36px;
+}
+.profil-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 36px;
+}
+.profil-photo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 20px;
+}
+.profil-photo img {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 5px solid #A50774;
+  box-shadow: 0 2px 16px rgba(165,7,116,0.10);
+}
+.profil-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+.profil-info h2 {
+  font-size: 2.2rem;
+  color: #A50774;
+  margin-bottom: 12px;
+  text-align: center;
+  letter-spacing: 0.5px;
+}
+.profil-bio {
+  color: #444;
+  font-size: 1.13rem;
+  margin-bottom: 20px;
+  text-align: center;
+  max-width: 600px;
+}
+.btn-edit-profil {
+  display: inline-block;
+  background: linear-gradient(90deg, #A50774 60%, #d16ba5 100%);
+  color: #fff;
+  padding: 12px 28px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 1.05rem;
+  transition: background 0.2s, box-shadow 0.2s;
+  margin-top: 8px;
+  box-shadow: 0 2px 8px rgba(165,7,116,0.08);
+}
+.btn-edit-profil:hover {
+  background: #88055e;
+  box-shadow: 0 4px 16px rgba(165,7,116,0.13);
+}
+.livres-titre-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.livres-titre {
+  margin: 0;
+  color: #222;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+.livres-count {
+  color: #A50774;
+  font-size: 1.13rem;
+  font-weight: 600;
+}
+.livres-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 28px;
+}
+.livre-card {
+  background: #faf7fb;
+  border-radius: 16px;
+  box-shadow: 0 2px 10px rgba(165,7,116,0.08);
+  padding: 22px 16px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+.livre-card:hover {
+  box-shadow: 0 8px 24px rgba(165,7,116,0.16);
+  transform: translateY(-4px) scale(1.035);
+}
+.livre-cover img {
+  width: 110px;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 8px rgba(0,0,0,0.09);
+}
+.livre-details h4 {
+  color: #A50774;
+  font-size: 1.13rem;
+  margin-bottom: 7px;
+  text-align: center;
+  font-weight: 700;
+}
+.livre-details p {
+  color: #555;
+  font-size: 1.01rem;
+  margin-bottom: 12px;
+  text-align: center;
+}
+.livre-montant {
+  margin-bottom: 10px;
+  color: #0a7a2a;
+  font-size: 1.07rem;
+  text-align: center;
+  font-weight: 600;
+}
+.btn-edit-livre-wrapper {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+.btn-edit-livre {
+  display: inline-block;
+  background: #fff;
+  color: #A50774;
+  border: 1.5px solid #A50774;
+  padding: 7px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+  font-size: 1.01rem;
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+  margin: 0 auto;
+}
+.btn-edit-livre:hover {
+  background: #A50774;
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(165,7,116,0.10);
+}
+.no-livre {
+  color: #888;
+  font-style: italic;
+  margin-top: 22px;
+  text-align: center;
+}
+
+
+.livres-titre-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.livres-titre {
+  margin: 0;
+  color: #222;
+  font-size: 1.3rem;
+}
+.livres-count {
+  color: #A50774;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+.livre-montant {
+  margin-bottom: 8px;
+  color: #0a7a2a;
+  font-size: 1.02rem;
+  text-align: center;
+  font-weight: 500;
+}
+
+.profil-auteur-container {
+  max-width: 900px;
+  margin: 40px auto;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.10);
+  padding: 36px 32px 32px 32px;
+}
+/* Profil header centré verticalement */
+.profil-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 32px;
+}
+.profil-photo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 18px;
+}
+.profil-photo img {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid #A50774;
+  box-shadow: 0 2px 12px rgba(165,7,116,0.08);
+}
+.profil-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+.profil-info h2 {
+  font-size: 2rem;
+  color: #A50774;
+  margin-bottom: 10px;
+  text-align: center;
+}
+.profil-bio {
+  color: #444;
+  font-size: 1.1rem;
+  margin-bottom: 18px;
+  text-align: center;
+}
+.btn-edit-profil {
+  display: inline-block;
+  background: #A50774;
+  color: #fff;
+  padding: 10px 22px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  transition: background 0.2s;
+  margin-top: 6px;
+}
+.btn-edit-profil:hover {
+  background: #88055e;
+}
+.livres-titre {
+  margin-top: 18px;
+  color: #222;
+  font-size: 1.3rem;
+  margin-bottom: 18px;
+}
+.livres-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 24px;
+}
+.livre-card {
+  background: #faf7fb;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(165,7,116,0.06);
+  padding: 18px 14px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+.livre-card:hover {
+  box-shadow: 0 6px 18px rgba(165,7,116,0.13);
+  transform: translateY(-3px) scale(1.03);
+}
+.livre-cover img {
+  width: 100px;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+}
+.livre-details h4 {
+  color: #A50774;
+  font-size: 1.1rem;
+  margin-bottom: 6px;
+  text-align: center;
+}
+.livre-details p {
+  color: #555;
+  font-size: 0.98rem;
+  margin-bottom: 10px;
+  text-align: center;
+}
+.btn-edit-livre {
+  display: inline-block;
+  background: #fff;
+  color: #A50774;
+  border: 1.5px solid #A50774;
+  padding: 6px 16px;
+  border-radius: 7px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s;
+}
+.btn-edit-livre:hover {
+  background: #A50774;
+  color: #fff;
+}
+.no-livre {
+  color: #888;
+  font-style: italic;
+  margin-top: 18px;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="form-global-container">
+  <h2 class="form-title">Modifier mon profil</h2>
+  <form method="post" enctype="multipart/form-data" class="styled-form">
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="form-group {{ field.name }}">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}
+          <small class="help">{{ field.help_text }}</small>
+        {% endif %}
+        {% if field.errors %}
+          <div class="error">{{ field.errors }}</div>
+        {% endif %}
+      </div>
+    {% endfor %}
+    <div class="form-btns">
+      <button type="submit" class="btn-submit">Enregistrer les modifications</button>
+      <a href="{% url 'profil_auteur' %}" class="btn-cancel">Annuler</a>
+    </div>
+  </form>
+</div>
+<style>
+.form-global-container {
+  max-width: 500px;
+  margin: 40px auto;
+  background: #fff;
+  padding: 32px 24px 28px 24px;
+  border-radius: 16px;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.10);
+}
+.form-title {
+  font-size: 1.7rem;
+  color: #A50774;
+  text-align: center;
+  margin-bottom: 28px;
+}
+.styled-form {
+  width: 100%;
+}
+.form-group {
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+}
+.form-group label {
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: #333;
+}
+.form-group input,
+.form-group select,
+.form-group textarea {
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  font-size: 15px;
+  transition: border 0.3s, box-shadow 0.3s;
+  width: 100%;
+}
+.form-group input[type="file"] {
+  border: none;
+  padding: 6px;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: #A50774;
+  box-shadow: 0 0 6px rgba(165,7,116,0.3);
+  outline: none;
+}
+.help {
+  font-size: 13px;
+  color: #666;
+  margin-top: 4px;
+}
+.error {
+  margin-top: 4px;
+  color: red;
+  font-size: 14px;
+}
+.form-btns {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  margin-top: 18px;
+}
+.btn-submit {
+  background: #A50774;
+  color: white;
+  font-weight: bold;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 10px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.3s;
+}
+.btn-submit:hover {
+  background: #88055e;
+  transform: translateY(-2px);
+}
+.btn-cancel {
+  background: #eee;
+  color: #A50774;
+  font-weight: 600;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 10px;
+  font-size: 16px;
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s;
+  display: inline-block;
+}
+.btn-cancel:hover {
+  background: #A50774;
+  color: #fff;
+}
+@media (max-width: 600px) {
+  .form-global-container {
+    padding: 16px 4vw 18px 4vw;
+  }
+  .form-title {
+    font-size: 1.2rem;
+  }
+  .btn-submit, .btn-cancel {
+    font-size: 14px;
+    padding: 10px 10px;
+  }
+}
+</style>
+{% endblock %}

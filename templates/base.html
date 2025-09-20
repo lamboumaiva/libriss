@@ -1,0 +1,315 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Libriss - Plateforme de lecture et d'édition</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+     <link rel="stylesheet" href="{% static 'media/' %}">
+      <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    
+
+</head>
+<body>
+ <!-- affichage des messages -->
+{% if messages %}
+  <ul class="messages">
+    {% for message in messages %}
+      <li class="{{ message.tags }}">{{ message }}</li>
+    {% endfor %}
+  </ul>
+{% endif %}
+<!-- fin affiche message -->
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <!-- Logo -->
+            <a href="#" class="logo">
+                <i class="fas fa-book-open"></i>
+                Libriss
+            </a>
+           
+                
+            <!-- Liens de navigation -->
+            <ul class="nav-links" id="navLinks">
+                <li><a href="{% url 'index' %}">Accueil</a></li>
+                <li><a href=" {% url 'ajouter_livre' %}">Devenir un auteur</a></li>
+                <li><a href="{% url 'liste_livres' %}">Tout nos livres</a></li>
+                {% if user.is_authenticated %}
+                <li><a href="{% url 'bibliotheque'  %}">Mes favoris</a></li>
+                    {% endif %}
+                
+                <!-- Boutons d'authentification pour mobile -->
+                <div class="user-menu mobile">
+                    <button class="user-button mobile">
+                        <div class="user-avatar">J</div>
+                        <span>Jean</span>
+                    </button>
+                    <div class="user-dropdown mobile">
+                        <a href="#"><i class="fas fa-user"></i> Mon profil</a>
+                        <a href="#"><i class="fas fa-book"></i> Mes livres</a>
+                        <a href="#"><i class="fas fa-pen"></i> Publier un livre</a>
+                        <a href="#"><i class="fas fa-cog"></i> Paramètres</a>
+                        <a href="#" class="logout"><i class="fas fa-sign-out-alt"></i> Déconnexion</a>
+                    </div> 
+                </div>
+            </ul>
+            
+            <!-- Barre de recherche -->
+            <div class="search-container" id="searchContainer">
+                <form class="search-box" method="get" action="{% url 'liste_livres' %}">
+                    <input type="text" name="q" class="search-input" id="searchInput" autocomplete="off" placeholder="Rechercher un livre, un auteur..." value="{{ request.GET.q|default:'' }}">
+                    <button type="submit" class="search-button">
+                        <i class="fas fa-search"></i>
+                    </button>
+                    <div id="autocomplete-list" class="autocomplete-items"></div>
+                </form>
+                <div class="filter-dropdown">
+                    <button class="filter-button">
+                        Filtrer <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="filter-dropdown-content">
+    {% for categorie in categories %}
+        <a href="{% url 'livres_par_categorie' categorie.id %}">{{ categorie.nom }}</a>
+    {% empty %}
+        <span>Aucune catégorie</span>
+    {% endfor %}
+</div>
+
+                </div>
+            </div>
+            
+            <!-- Bouton de recherche pour mobile -->
+            <i class="fas fa-search mobile-search-button" id="mobileSearchButton"></i>
+            
+            <!-- Menu utilisateur pour desktop -->
+               {% if user.is_authenticated %}
+          
+             <div class="user-menu">
+                <button class="user-button">
+                    <div class="user-avatar">J</div>
+                    <span>{{ user.username}}</span>
+                </button>
+                    {% with livres_user=user.livre_set.all %}
+                    {% if user.is_author %}
+  
+                <div class="user-dropdown">
+                    <a href="{% url 'profil_auteur' %}"><i class="fas fa-user"></i> Mon profil</a>
+                    <a href="#"><i class="fas fa-pen"></i> Publier un livre</a>
+                    <a href="{% url 'payments:wallet_view' %}"><i class="fas fa-user"></i>
+                        Solde: {{ user.wallet.balance }} FCFA
+                    </a>
+                      <!-- recharger le porte feuille -->
+                        <a href="{% url 'payments:deposit_init' %}"><i class="fas fa-user"></i> Recharger mon portefeuille</a>
+                    <!-- recharger mon portefeuille -->
+
+                    <a href="{% url 'logout' %}" class="logout"><i class="fas fa-sign-out-alt"></i> Déconnexion</a>
+                </div> 
+                {% else %}
+                 <div class="user-dropdown">
+                    <a href="#"><i class="fas fa-pen"></i> Publier un livre</a>
+                    <a href="{% url 'payments:wallet_view' %}">
+                        Solde: {{ user.wallet.balance }} FCFA
+                    </a>
+                      <!-- recharger le porte feuille -->
+                        <a href="{% url 'payments:deposit_init' %}">Recharger mon portefeuille</a>
+                    <!-- recharger mon portefeuille -->
+                    <a href="{% url 'logout' %}" class="logout"><i class="fas fa-sign-out-alt"></i> Déconnexion</a>
+                </div> 
+                  {% endif %}
+  {% endwith %}
+                </div>
+            {% endif %}
+            {% comment %} Utilisateur quand il n'est pas connecter {% endcomment %}
+            
+            {% if not user.is_authenticated %}
+            <div class="user-menu">
+                <button class="user-button">
+                    <a href="{% url 'login' %}">Se connecter</a>
+                </button>
+               
+            </div>
+            
+            {% endif %}
+            
+            <!-- Menu burger pour mobile -->
+            <div class="burger-menu" id="burgerMenu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+        {% block content %}
+        
+        {% endblock content %}
+
+       <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3 class="footer-title">À propos</h3>
+                <ul class="footer-links">
+                    <li><a href="#">Qui sommes-nous</a></li>
+                    <li><a href="#">Notre mission</a></li>
+                    <li><a href="#">Rejoignez l'équipe</a></li>
+                    <li><a href="#">Confidentialité</a></li>
+                    <li><a href="#">Conditions d'utilisation</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3 class="footer-title">Ressources</h3>
+                <ul class="footer-links">
+                    <li><a href="#">Comment publier</a></li>
+                    <li><a href="#">Guide de l'auteur</a></li>
+                    <li><a href="#">FAQ</a></li>
+                    <li><a href="#">Blog</a></li>
+                    <li><a href="#">Support</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3 class="footer-title">Communauté</h3>
+                <ul class="footer-links">
+                    <li><a href="#">Groupes de lecture</a></li>
+                    <li><a href="#">Forums</a></li>
+                    <li><a href="#">Événements</a></li>
+                    <li><a href="#">Concours d'écriture</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3 class="footer-title">Suivez-nous</h3>
+                <p>Restez connecté avec les dernières actualités et mises à jour</p>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 Libriss. Tous droits réservés.</p>
+        </div>
+    </footer>
+    
+</footer>
+
+<style>
+/* Autocomplete styles */
+.autocomplete-items {
+    position: absolute;
+    border: 1px solid #d4d4d4;
+    border-top: none;
+    z-index: 99;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: #fff;
+    max-height: 260px;
+    overflow-y: auto;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+}
+.autocomplete-item {
+    padding: 10px 16px;
+    cursor: pointer;
+    background: #fff;
+    border-bottom: 1px solid #f0f0f0;
+    transition: background 0.2s;
+}
+.autocomplete-item:last-child {
+    border-bottom: none;
+}
+.autocomplete-item:hover, .autocomplete-active {
+    background: #f0f4ff;
+}
+.autocomplete-type {
+    font-size: 0.85em;
+    color: #888;
+    margin-left: 8px;
+}
+</style>
+
+<script>
+// Autocomplete JS
+document.addEventListener('DOMContentLoaded', function() {
+    const input = document.getElementById('searchInput');
+    const list = document.getElementById('autocomplete-list');
+    let currentFocus = -1;
+
+    input.addEventListener('input', function() {
+        const val = this.value;
+        list.innerHTML = '';
+        if (!val || val.length < 2) {
+            list.style.display = 'none';
+            return;
+        }
+        fetch(`/books/autocomplete/?q=${encodeURIComponent(val)}`)
+            .then(r => r.json())
+            .then(data => {
+                if ((!data.titles || !data.titles.length) && (!data.authors || !data.authors.length)) {
+                    list.style.display = 'none';
+                    return;
+                }
+                let html = '';
+                data.titles.forEach(item => {
+                    html += `<div class="autocomplete-item" data-url="/books/?q=${encodeURIComponent(item)}"><span>${item}</span> <span class='autocomplete-type'>Livre</span></div>`;
+                });
+                data.authors.forEach(item => {
+                    html += `<div class="autocomplete-item" data-url="/books/profil_auteur_autre/${item.id}/"><span>${item.name}</span> <span class='autocomplete-type'>Auteur</span></div>`;
+                });
+                list.innerHTML = html;
+                list.style.display = 'block';
+            });
+    });
+
+    // Click on suggestion
+    list.addEventListener('mousedown', function(e) {
+        if (e.target.closest('.autocomplete-item')) {
+            const url = e.target.closest('.autocomplete-item').getAttribute('data-url');
+            window.location.href = url;
+        }
+    });
+
+    // Keyboard navigation
+    input.addEventListener('keydown', function(e) {
+        let items = list.querySelectorAll('.autocomplete-item');
+        if (!items.length) return;
+        if (e.key === 'ArrowDown') {
+            currentFocus++;
+            addActive(items);
+            e.preventDefault();
+        } else if (e.key === 'ArrowUp') {
+            currentFocus--;
+            addActive(items);
+            e.preventDefault();
+        } else if (e.key === 'Enter') {
+            if (currentFocus > -1 && items[currentFocus]) {
+                items[currentFocus].dispatchEvent(new MouseEvent('mousedown'));
+                e.preventDefault();
+            }
+        }
+    });
+
+    function addActive(items) {
+        if (!items) return;
+        removeActive(items);
+        if (currentFocus >= items.length) currentFocus = 0;
+        if (currentFocus < 0) currentFocus = items.length - 1;
+        items[currentFocus].classList.add('autocomplete-active');
+        items[currentFocus].scrollIntoView({block: 'nearest'});
+    }
+    function removeActive(items) {
+        items.forEach(item => item.classList.remove('autocomplete-active'));
+    }
+
+    // Hide on click outside
+    document.addEventListener('click', function(e) {
+        if (!list.contains(e.target) && e.target !== input) {
+            list.style.display = 'none';
+        }
+    });
+});
+</script>
+<script src="{% static 'js/main.js' %}"></script>
+</body>

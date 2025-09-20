@@ -1,0 +1,26 @@
+# .gitignore for Django project
+# Ignore Python bytecode
+__pycache__/
+*.py[cod]
+
+# Ignore virtual environment
+env/
+
+# Ignore SQLite database
+*.sqlite3
+
+# Ignore VSCode settings
+.vscode/
+
+# Ignore media and static files
+/media/
+/static/
+
+# Ignore OS files
+.DS_Store
+Thumbs.db
+
+# Ignore Python egg info
+dist/
+build/
+*.egg-info/

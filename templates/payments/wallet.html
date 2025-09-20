@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+  <h2>Votre Wallet</h2>
+  <p>Solde: {{ wallet.balance }} FCFA</p>
+  <h3>Historique</h3>
+  <ul>
+  {% for tx in transactions %}
+    <li>{{ tx.timestamp }} – {{ tx.get_action_display }} – {{ tx.amount }} FCFA</li>
+  {% empty %}
+    <li>Aucune transaction.</li>
+  {% endfor %}
+  </ul>
+{% endblock %}

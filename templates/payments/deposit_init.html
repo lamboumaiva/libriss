@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="form-global-container">
+  <h2 class="form-title">Recharger mon portefeuille</h2>
+  {% if messages %}
+    <ul class="messages">
+      {% for message in messages %}
+        <li class="form-error {{ message.tags }}">{{ message }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+  <form method="post" action="{% url 'payments:deposit_init' %}" class="styled-form">
+    {% csrf_token %}
+    <div class="form-group">
+      <label for="amount">Montant (FCFA) :</label>
+      <input type="number" name="amount" id="amount" min="100" required>
+    </div>
+    <div class="form-group">
+      <label for="phone">Numéro Mobile Money (format international) :</label>
+      <input type="tel" name="phone" id="phone" placeholder="2376XXXXXXXX" pattern="^\d{9,15}$" required>
+    </div>
+    <button type="submit" class="btn-submit">Continuer vers CinetPay</button>
+  </form>
+</div>
+<style>
+.form-global-container {
+  max-width: 420px;
+  margin: 40px auto;
+  background: #fff;
+  padding: 32px 24px 28px 24px;
+  border-radius: 16px;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.10);
+}
+.form-title {
+  font-size: 1.5rem;
+  color: #A50774;
+  text-align: center;
+  margin-bottom: 24px;
+}
+.form-error {
+  color: #c00;
+  background: #ffeaea;
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-bottom: 18px;
+  text-align: center;
+  font-weight: 600;
+  list-style: none;
+}
+.styled-form {
+  width: 100%;
+}
+.form-group {
+  margin-bottom: 22px;
+  display: flex;
+  flex-direction: column;
+}
+.form-group label {
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: #333;
+}
+.form-group input[type="number"],
+.form-group input[type="tel"] {
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  font-size: 15px;
+  transition: border 0.3s, box-shadow 0.3s;
+  width: 100%;
+}
+.form-group input:focus {
+  border-color: #A50774;
+  box-shadow: 0 0 6px rgba(165,7,116,0.3);
+  outline: none;
+}
+.btn-submit {
+  background: #A50774;
+  color: white;
+  font-weight: bold;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 10px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.3s;
+  width: 100%;
+}
+.btn-submit:hover {
+  background: #88055e;
+  transform: translateY(-2px);
+}
+@media (max-width: 600px) {
+  .form-global-container {
+    padding: 16px 4vw 18px 4vw;
+  }
+  .form-title {
+    font-size: 1.1rem;
+  }
+  .btn-submit {
+    font-size: 14px;
+    padding: 10px 10px;
+  }
+}
+</style>
+{% endblock %}
